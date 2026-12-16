@@ -82,20 +82,117 @@ body.dark-theme {
   --scroll-thumb-color: hsl(var(--hue-color), 12%, 36%);
 }
 
-/*========== Button Dark/Light ==========*/
+/*========== Button Dark/Light/System ==========*/
 .nav__btns {
   display: flex;
   align-items: center;
 }
 
+.theme-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: var(--mb-1);
+}
+
+.theme-switcher__btn {
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  border-radius: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--title-color);
+  transition: color .2s, background-color .2s;
+}
+
+.theme-switcher__btn:hover {
+  color: var(--first-color);
+  background-color: var(--input-color);
+}
+
 .change-theme {
   font-size: 1.25rem;
-  color: var(--title-color);
-  margin-right: var(--mb-1);
+  color: inherit;
+  margin-right: 0;
   cursor: pointer;
+  line-height: 1;
 }
-.change-theme:hover {
+
+.theme-dropdown {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  min-width: 145px;
+  padding: 0.35rem;
+  background-color: var(--container-color);
+  border: 1px solid rgba(128, 128, 128, 0.18);
+  border-radius: 0.65rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+  z-index: var(--z-modal);
+}
+
+body.dark-theme .theme-dropdown {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.theme-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.theme-dropdown__item {
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--body-font);
+  font-size: var(--small-font-size);
+  color: var(--title-color);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.theme-dropdown__item:hover {
+  background-color: var(--input-color);
   color: var(--first-color);
+}
+
+.theme-dropdown__item.is-active {
+  color: var(--first-color);
+  font-weight: var(--font-medium);
+}
+
+.theme-dropdown__icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.theme-dropdown__check {
+  margin-left: auto;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0;
+}
+
+.theme-dropdown__item.is-active .theme-dropdown__check {
+  opacity: 1;
 }
 
 /*==================== BASE ====================*/
@@ -1131,6 +1228,17 @@ body.dark-theme .chatbot-message__content code {
   }
   .nav__menu {
     margin-left: auto;
+  }
+  .theme-switcher {
+    margin-right: 0;
+  }
+  .theme-dropdown {
+    top: calc(100% + 0.75rem);
+    bottom: auto;
+    transform: translateY(-6px);
+  }
+  .theme-dropdown.show {
+    transform: translateY(0);
   }
   .change-theme {
     margin: 0;

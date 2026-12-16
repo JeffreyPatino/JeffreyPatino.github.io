@@ -91,63 +91,173 @@ function scrollUp() {
   }
   window.addEventListener("scroll", scrollUp)
 
-/*==================== DARK LIGHT THEME ====================*/
-const themeButton = document.getElementById("theme-button")
-const darkTheme = "dark-theme"
-const iconTheme = "uil-sun"
+/*==================== THEME SWITCHER (SYSTEM / LIGHT / DARK) ====================*/
+const themeSwitcher = document.getElementById("theme-switcher");
+const themeButton = document.getElementById("theme-button");
+const themeIcon = document.getElementById("theme-icon");
+const themeDropdown = document.getElementById("theme-dropdown");
+const themeOptions = document.querySelectorAll("[data-theme-option]");
+const darkThemeClass = "dark-theme";
+const THEME_STORAGE_KEY = "selected-theme";
+const VALID_THEMES = new Set(["system", "light", "dark"]);
+const THEME_ICONS = {
+  system: "uil-desktop",
+  light: "uil-sun",
+  dark: "uil-moon",
+};
 
-// Previously selected topic (if user selected)
-const selectedTheme = localStorage.getItem("selected-theme")
-const selectedIcon = localStorage.getItem("selected-icon")
+const systemDarkQuery =
+  typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
 
-// We obtain the current theme that the interface has by validating the dark-theme class
-const getCurrentTheme = () => document.body.classList.contains(darkTheme) ? "dark" : "light"
-const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? "uil-moon" : "uil-sun"
-
-// We validate if the user previously chose a topic
-if (selectedTheme) {
-  // If the validation is fulfilled, we ask what the issue was to know if we activated or deactivated the dark
-  document.body.classList[selectedTheme === "dark" ? "add" : "remove"](darkTheme)
-  themeButton.classList[selectedIcon === "uil-moon" ? "add" : "remove"](iconTheme)
-}
-
-// Activate / deactivate the theme manually with the button
-themeButton.addEventListener("click", () => {
-    // Add or remove the dark / icon theme
-    document.body.classList.toggle(darkTheme)
-    themeButton.classList.toggle(iconTheme)
-    // We save the theme and the current icon that the user chose
-    localStorage.setItem("selected-theme", getCurrentTheme())
-    localStorage.setItem("selected-icon", getCurrentIcon())
-})
-
-document.getElementById('contact-form').addEventListener('submit', async function(event) {
-  event.preventDefault();
-
-  const form = event.target;
-  const formData = new FormData(form);
-  const data = Object.fromEntries(formData.entries());
-
+function getStoredThemePreference() {
   try {
-    const response = await fetch('https://personal-website.jeffreypatino.workers.dev/email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (response.ok) {
-      alert('Your message has been sent successfully!');
-      form.reset();
-    } else {
-      alert('There was an error sending your message. Please try again later.');
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved && VALID_THEMES.has(saved)) {
+      return saved;
     }
   } catch (error) {
-    console.error('Form submission failed:', error);
-    alert('An unexpected error occurred. Please try again.');
+    console.warn("Unable to read saved theme:", error);
   }
-});
+  return "system";
+}
+
+function saveThemePreference(preference) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, preference);
+    localStorage.removeItem("selected-icon");
+  } catch (error) {
+    console.warn("Unable to persist theme:", error);
+  }
+}
+
+let currentThemePreference = getStoredThemePreference();
+
+function applyTheme(preference) {
+  const isSystemDark = systemDarkQuery ? systemDarkQuery.matches : false;
+  const shouldUseDark =
+    preference === "dark" || (preference === "system" && isSystemDark);
+
+  document.body.classList.toggle(darkThemeClass, shouldUseDark);
+
+  if (themeIcon) {
+    themeIcon.classList.remove("uil-desktop", "uil-sun", "uil-moon");
+    themeIcon.classList.add(THEME_ICONS[preference] || THEME_ICONS.system);
+  }
+
+  if (themeButton) {
+    const labelMap = {
+      system: `Theme: System (${isSystemDark ? "Dark" : "Light"})`,
+      light: "Theme: Light",
+      dark: "Theme: Dark",
+    };
+    const label = labelMap[preference] || labelMap.system;
+    themeButton.setAttribute("title", label);
+    themeButton.setAttribute("aria-label", label);
+  }
+
+  themeOptions.forEach((option) => {
+    const isActive = option.dataset.themeOption === preference;
+    option.classList.toggle("is-active", isActive);
+    option.setAttribute("aria-checked", isActive ? "true" : "false");
+  });
+}
+
+function closeThemeDropdown() {
+  if (!themeDropdown || !themeButton) return;
+  themeDropdown.classList.remove("show");
+  themeButton.setAttribute("aria-expanded", "false");
+}
+
+function toggleThemeDropdown() {
+  if (!themeDropdown || !themeButton) return;
+  const isOpen = themeDropdown.classList.toggle("show");
+  themeButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+applyTheme(currentThemePreference);
+
+if (systemDarkQuery) {
+  const handleSystemThemeChange = () => {
+    if (currentThemePreference === "system") {
+      applyTheme("system");
+    }
+  };
+  if (typeof systemDarkQuery.addEventListener === "function") {
+    systemDarkQuery.addEventListener("change", handleSystemThemeChange);
+  } else if (typeof systemDarkQuery.addListener === "function") {
+    systemDarkQuery.addListener(handleSystemThemeChange);
+  }
+}
+
+if (themeButton && themeDropdown) {
+  themeButton.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleThemeDropdown();
+  });
+
+  themeOptions.forEach((option) => {
+    option.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const chosen = option.dataset.themeOption;
+      if (chosen && VALID_THEMES.has(chosen)) {
+        currentThemePreference = chosen;
+        saveThemePreference(chosen);
+        applyTheme(chosen);
+      }
+      closeThemeDropdown();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      themeDropdown.classList.contains("show") &&
+      themeSwitcher &&
+      !themeSwitcher.contains(e.target)
+    ) {
+      closeThemeDropdown();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && themeDropdown.classList.contains("show")) {
+      closeThemeDropdown();
+      themeButton.focus();
+    }
+  });
+}
+
+const contactForm = document.getElementById('contact-form');
+if (contactForm) {
+  contactForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch('https://personal-website.jeffreypatino.workers.dev/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        alert('Your message has been sent successfully!');
+        form.reset();
+      } else {
+        alert('There was an error sending your message. Please try again later.');
+      }
+    } catch (error) {
+      console.error('Form submission failed:', error);
+      alert('An unexpected error occurred. Please try again.');
+    }
+  });
+}
 
 /*==================== CHATBOT ====================*/
 const chatbotToggle = document.getElementById('chatbot-toggle');
@@ -497,36 +607,38 @@ function handleSendMessage() {
   }
 }
 
-// Restore any in-tab conversation on load
-if (chatSession.messages.length > 0) {
-  renderChatHistory();
-}
+// Restore any in-tab conversation on load and bind events when chatbot exists on the page
+if (chatbotToggle && chatbotContainer && chatbotClose && chatbotInput && chatbotSend && chatbotMessages) {
+  if (chatSession.messages.length > 0) {
+    renderChatHistory();
+  }
 
-// Event listeners
-chatbotToggle.addEventListener('click', toggleChatbot);
-chatbotClose.addEventListener('click', closeChatbot);
-if (chatbotReset) {
-  chatbotReset.addEventListener('click', (e) => {
-    e.stopPropagation();
-    resetConversation();
+  // Event listeners
+  chatbotToggle.addEventListener('click', toggleChatbot);
+  chatbotClose.addEventListener('click', closeChatbot);
+  if (chatbotReset) {
+    chatbotReset.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetConversation();
+    });
+  }
+  chatbotSend.addEventListener('click', handleSendMessage);
+
+  chatbotInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  });
+
+  // Close chatbot when clicking outside
+  document.addEventListener('click', (e) => {
+    if (
+      chatbotContainer.classList.contains('show') &&
+      !chatbotContainer.contains(e.target) &&
+      !chatbotToggle.contains(e.target)
+    ) {
+      closeChatbot();
+    }
   });
 }
-chatbotSend.addEventListener('click', handleSendMessage);
-
-chatbotInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    handleSendMessage();
-  }
-});
-
-// Close chatbot when clicking outside
-document.addEventListener('click', (e) => {
-  if (
-    chatbotContainer.classList.contains('show') &&
-    !chatbotContainer.contains(e.target) &&
-    !chatbotToggle.contains(e.target)
-  ) {
-    closeChatbot();
-  }
-});
