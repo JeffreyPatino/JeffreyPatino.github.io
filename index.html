@@ -9,7 +9,7 @@
         <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/solid.css">
         
         <!--========================CSS=========================-->
-        <link rel="stylesheet" href="assets/css/styles.css?v=1.3">
+        <link rel="stylesheet" href="assets/css/styles.css?v=1.5">
 
         <title>Jeffrey Patino - Senior Software Engineer</title>
         <link rel="icon" href="assets/img/jp.png" type="image/png">
@@ -549,9 +549,14 @@
         <div class="chatbot-container" id="chatbot-container">
             <div class="chatbot-header">
                 <h3>Chat with Jeffrey</h3>
-                <button class="chatbot-close" id="chatbot-close">
-                    <i class="uil uil-times"></i>
-                </button>
+                <div class="chatbot-header__actions">
+                    <button type="button" class="chatbot-reset" id="chatbot-reset" title="Start new conversation" aria-label="Start new conversation">
+                        <i class="uil uil-redo"></i>
+                    </button>
+                    <button type="button" class="chatbot-close" id="chatbot-close" title="Close chat" aria-label="Close chat">
+                        <i class="uil uil-times"></i>
+                    </button>
+                </div>
             </div>
             <div class="chatbot-messages" id="chatbot-messages">
                 <div class="chatbot-message chatbot-message--bot">
@@ -563,13 +568,13 @@
             <div class="chatbot-input-container">
                 <label for="chatbot-input" class="sr-only">Chat message</label>
                 <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Type your message...">
-                <button class="chatbot-send" id="chatbot-send">
+                <button type="button" class="chatbot-send" id="chatbot-send" aria-label="Send message">
                     <i class="uil uil-message"></i>
                 </button>
             </div>
         </div>
 
         <!--==================== MAIN JS ====================-->
-        <script src="assets/js/main.js?v=1.2"></script>
+        <script src="assets/js/main.js?v=1.5"></script>
     </body>
 </html>

@@ -756,8 +756,8 @@ img {
   position: fixed;
   right: 2rem;
   bottom: 9rem;
-  width: 350px;
-  height: 450px;
+  width: 370px;
+  height: 480px;
   background-color: var(--container-color);
   border-radius: 1rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -793,6 +793,13 @@ img {
   color: #FFF;
 }
 
+.chatbot-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.chatbot-reset,
 .chatbot-close {
   background: none;
   border: none;
@@ -803,8 +810,14 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: opacity .2s;
 }
 
+.chatbot-reset {
+  font-size: 1.05rem;
+}
+
+.chatbot-reset:hover,
 .chatbot-close:hover {
   opacity: 0.8;
 }
@@ -824,19 +837,73 @@ img {
 }
 
 .chatbot-message--bot {
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .chatbot-message--user {
   justify-content: flex-end;
 }
 
+.chatbot-message__meta {
+  font-size: 0.68rem;
+  color: var(--text-color-light);
+  margin-top: 0.25rem;
+  padding-left: 0.45rem;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
+}
+
 .chatbot-message__content {
-  max-width: 80%;
-  padding: 0.75rem;
+  max-width: 85%;
+  padding: 0.75rem 0.9rem;
   border-radius: 1rem;
   font-size: var(--small-font-size);
-  line-height: 1.4;
+  line-height: 1.45;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.chatbot-message__content p {
+  margin: 0 0 0.5rem 0;
+}
+
+.chatbot-message__content p:last-child {
+  margin-bottom: 0;
+}
+
+.chatbot-message__content ul {
+  margin: 0.25rem 0 0.5rem 1.1rem;
+  padding: 0;
+  list-style-type: disc;
+}
+
+.chatbot-message__content ul:last-child {
+  margin-bottom: 0;
+}
+
+.chatbot-message__content li {
+  margin-bottom: 0.25rem;
+}
+
+.chatbot-message__content li:last-child {
+  margin-bottom: 0;
+}
+
+.chatbot-message__content strong {
+  font-weight: var(--font-semi-bold);
+}
+
+.chatbot-message__content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+body.dark-theme .chatbot-message__content code {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .chatbot-message--bot .chatbot-message__content {
@@ -888,8 +955,14 @@ img {
   transition: .3s;
 }
 
-.chatbot-send:hover {
+.chatbot-send:hover:not(:disabled) {
   background-color: var(--first-color-alt);
+}
+
+.chatbot-send:disabled,
+.chatbot-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .chatbot-send i {

@@ -153,14 +153,174 @@ document.getElementById('contact-form').addEventListener('submit', async functio
 const chatbotToggle = document.getElementById('chatbot-toggle');
 const chatbotContainer = document.getElementById('chatbot-container');
 const chatbotClose = document.getElementById('chatbot-close');
+const chatbotReset = document.getElementById('chatbot-reset');
 const chatbotInput = document.getElementById('chatbot-input');
 const chatbotSend = document.getElementById('chatbot-send');
 const chatbotMessages = document.getElementById('chatbot-messages');
+
+const CHAT_API_URL = 'https://personal-website.jeffreypatino.workers.dev/chat';
+const CHAT_STORAGE_KEY = 'jp_chatbot_session_v1';
+const CHAT_MAX_HISTORY = 20;
+const CHAT_REQUEST_TIMEOUT_MS = 32000;
+const CHAT_WELCOME_MESSAGE =
+  "Hi! I'm Jeffrey's AI assistant. Ask me anything about his experience, skills, or projects!";
+const CHAT_UPSTREAM_ERROR_MESSAGE =
+  "Google's Gemini API and backup AI services are currently experiencing high traffic and couldn't respond in time. Please try again in a moment, or reach out to Jeffrey directly using the Contact Me form below.";
+
+let isSendingMessage = false;
+
+function generateChatSessionId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function createFreshChatSession() {
+  return {
+    sessionId: generateChatSessionId(),
+    messages: [],
+  };
+}
+
+function loadChatSession() {
+  try {
+    const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+    if (!raw) return createFreshChatSession();
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.sessionId === 'string' &&
+      Array.isArray(parsed.messages)
+    ) {
+      const validMessages = parsed.messages
+        .filter(
+          (m) =>
+            m &&
+            (m.role === 'user' || m.role === 'assistant') &&
+            typeof m.content === 'string' &&
+            m.content.trim().length > 0
+        )
+        .map((m) =>
+          m.role === 'assistant' && typeof m.model === 'string' && m.model.trim()
+            ? { role: m.role, content: m.content, model: m.model.trim() }
+            : { role: m.role, content: m.content }
+        )
+        .slice(-CHAT_MAX_HISTORY);
+      return {
+        sessionId: parsed.sessionId,
+        messages: validMessages,
+      };
+    }
+  } catch (error) {
+    console.warn('Unable to restore chat session:', error);
+  }
+  return createFreshChatSession();
+}
+
+function saveChatSession(session) {
+  try {
+    sessionStorage.setItem(
+      CHAT_STORAGE_KEY,
+      JSON.stringify({
+        sessionId: session.sessionId,
+        messages: session.messages.slice(-CHAT_MAX_HISTORY),
+      })
+    );
+  } catch (error) {
+    console.warn('Unable to persist chat session:', error);
+  }
+}
+
+let chatSession = loadChatSession();
+
+// Safely render inline formatting (**bold**, *italic*, `code`) into a DOM parent without innerHTML.
+function appendInlineFormattedText(parent, text) {
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = token.slice(2, -2);
+      parent.appendChild(strong);
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      const code = document.createElement('code');
+      code.textContent = token.slice(1, -1);
+      parent.appendChild(code);
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      const em = document.createElement('em');
+      em.textContent = token.slice(1, -1);
+      parent.appendChild(em);
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
+// Safely render paragraphs, line breaks, and bullet lists for assistant responses.
+function renderFormattedBotContent(container, text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  let currentList = null;
+  let paragraphLines = [];
+
+  function flushParagraph() {
+    if (paragraphLines.length === 0) return;
+    const p = document.createElement('p');
+    paragraphLines.forEach((line, idx) => {
+      if (idx > 0) p.appendChild(document.createElement('br'));
+      appendInlineFormattedText(p, line);
+    });
+    container.appendChild(p);
+    paragraphLines = [];
+  }
+
+  function flushList() {
+    if (!currentList) return;
+    container.appendChild(currentList);
+    currentList = null;
+  }
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
+    if (bulletMatch) {
+      flushParagraph();
+      if (!currentList) {
+        currentList = document.createElement('ul');
+      }
+      const li = document.createElement('li');
+      appendInlineFormattedText(li, bulletMatch[1]);
+      currentList.appendChild(li);
+    } else {
+      flushList();
+      paragraphLines.push(trimmed);
+    }
+  }
+
+  flushParagraph();
+  flushList();
+}
 
 // Toggle chatbot visibility
 function toggleChatbot() {
   chatbotContainer.classList.toggle('show');
   if (chatbotContainer.classList.contains('show')) {
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
     chatbotInput.focus();
     chatbotToggle.style.display = 'none';
   } else {
@@ -175,19 +335,39 @@ function closeChatbot() {
 }
 
 // Add message to chat
-function addMessage(content, isUser = false) {
+function addMessage(content, isUser = false, modelLabel = null) {
   const messageDiv = document.createElement('div');
   messageDiv.className = `chatbot-message chatbot-message--${isUser ? 'user' : 'bot'}`;
-  
+
   const contentDiv = document.createElement('div');
   contentDiv.className = 'chatbot-message__content';
-  contentDiv.textContent = content;
-  
+  if (isUser) {
+    contentDiv.textContent = content;
+  } else {
+    renderFormattedBotContent(contentDiv, content);
+  }
+
   messageDiv.appendChild(contentDiv);
+
+  if (!isUser && typeof modelLabel === 'string' && modelLabel.trim()) {
+    const metaDiv = document.createElement('div');
+    metaDiv.className = 'chatbot-message__meta';
+    metaDiv.textContent = modelLabel.trim();
+    messageDiv.appendChild(metaDiv);
+  }
+
   chatbotMessages.appendChild(messageDiv);
-  
+
   // Scroll to bottom
   chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+}
+
+function renderChatHistory() {
+  chatbotMessages.innerHTML = '';
+  addMessage(CHAT_WELCOME_MESSAGE, false);
+  for (const msg of chatSession.messages) {
+    addMessage(msg.content, msg.role === 'user', msg.model || null);
+  }
 }
 
 // Show loading indicator
@@ -195,11 +375,11 @@ function showLoading() {
   const loadingDiv = document.createElement('div');
   loadingDiv.className = 'chatbot-message chatbot-message--bot';
   loadingDiv.id = 'loading-message';
-  
+
   const contentDiv = document.createElement('div');
   contentDiv.className = 'chatbot-message__content chatbot-loading';
   contentDiv.textContent = 'Thinking';
-  
+
   loadingDiv.appendChild(contentDiv);
   chatbotMessages.appendChild(loadingDiv);
   chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
@@ -213,36 +393,102 @@ function removeLoading() {
   }
 }
 
-// Send message to Cloudflare Worker
-async function sendMessage(message) {
+function setSendingState(sending) {
+  isSendingMessage = sending;
+  chatbotSend.disabled = sending;
+  chatbotInput.disabled = sending;
+  if (!sending) {
+    chatbotInput.focus();
+  }
+}
+
+function resetConversation() {
+  if (isSendingMessage) return;
+  chatSession = createFreshChatSession();
   try {
-    showLoading();
-    
-    const response = await fetch('https://personal-website.jeffreypatino.workers.dev/chat', {
+    sessionStorage.removeItem(CHAT_STORAGE_KEY);
+  } catch (error) {
+    console.warn('Unable to clear chat session:', error);
+  }
+  renderChatHistory();
+  chatbotInput.focus();
+}
+
+// Send conversation history to Cloudflare Worker
+async function sendMessage(message) {
+  const previousMessages = chatSession.messages.slice();
+  const nextMessages = [...previousMessages, { role: 'user', content: message }].slice(
+    -CHAT_MAX_HISTORY
+  );
+
+  setSendingState(true);
+  showLoading();
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(CHAT_API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ prompt: message }),
+      body: JSON.stringify({
+        sessionId: chatSession.sessionId,
+        messages: nextMessages.map(({ role, content }) => ({ role, content })),
+        prompt: message,
+      }),
+      signal: controller.signal,
     });
 
     removeLoading();
 
-    if (response.ok) {
-      const data = await response.json();
-      addMessage(data.response);
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (response.ok && data) {
+      const reply =
+        data.response || "I'm sorry, I wasn't able to generate a response just now.";
+      const modelLabel = typeof data.model === 'string' ? data.model : null;
+      if (typeof data.sessionId === 'string' && data.sessionId) {
+        chatSession.sessionId = data.sessionId;
+      }
+      const assistantEntry = modelLabel
+        ? { role: 'assistant', content: reply, model: modelLabel }
+        : { role: 'assistant', content: reply };
+      chatSession.messages = [...nextMessages, assistantEntry].slice(-CHAT_MAX_HISTORY);
+      saveChatSession(chatSession);
+      addMessage(reply, false, modelLabel);
     } else {
-      addMessage('Sorry, I\'m having trouble responding right now. Please try again later.');
+      const errorMessage =
+        (data && typeof data.error === 'string' && data.error) ||
+        CHAT_UPSTREAM_ERROR_MESSAGE;
+      addMessage(errorMessage, false);
     }
   } catch (error) {
     removeLoading();
     console.error('Chat error:', error);
-    addMessage('Sorry, I\'m having trouble connecting. Please try again later.');
+    if (error && error.name === 'AbortError') {
+      addMessage(CHAT_UPSTREAM_ERROR_MESSAGE, false);
+    } else {
+      addMessage(
+        "Unable to reach the chat service right now (either a network hiccup or Google's Gemini API is temporarily unavailable). Please try again shortly, or use the Contact Me form below.",
+        false
+      );
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    setSendingState(false);
   }
 }
 
 // Handle sending messages
 function handleSendMessage() {
+  if (isSendingMessage) return;
   const message = chatbotInput.value.trim();
   if (message) {
     addMessage(message, true);
@@ -251,20 +497,36 @@ function handleSendMessage() {
   }
 }
 
+// Restore any in-tab conversation on load
+if (chatSession.messages.length > 0) {
+  renderChatHistory();
+}
+
 // Event listeners
 chatbotToggle.addEventListener('click', toggleChatbot);
 chatbotClose.addEventListener('click', closeChatbot);
+if (chatbotReset) {
+  chatbotReset.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetConversation();
+  });
+}
 chatbotSend.addEventListener('click', handleSendMessage);
 
-chatbotInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') {
+chatbotInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
     handleSendMessage();
   }
 });
 
 // Close chatbot when clicking outside
 document.addEventListener('click', (e) => {
-  if (!chatbotContainer.contains(e.target) && !chatbotToggle.contains(e.target)) {
+  if (
+    chatbotContainer.classList.contains('show') &&
+    !chatbotContainer.contains(e.target) &&
+    !chatbotToggle.contains(e.target)
+  ) {
     closeChatbot();
   }
 });
