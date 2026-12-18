@@ -1,0 +1,20 @@
+{
+  "name": "personal-website-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker backend for Jeffrey Patino's personal website (contact form, multi-turn AI chatbot, weekly digest reports)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply ai_chat_logs --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ai_chat_logs --remote"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.0.0"
+  }
+}

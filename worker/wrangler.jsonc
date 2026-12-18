@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "personal-website",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "persist": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "CHAT_DB",
+      "database_name": "ai_chat_logs",
+      "database_id": "44532c1d-7c48-4436-8ad5-23ac7380d451",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  // Cron triggers are intentionally omitted here so the exact weekly digest
+  // delivery window is not exposed in this public repository. Omitting "triggers"
+  // preserves the remote schedule on manual deploys; CI applies the schedule via
+  // `wrangler deploy --triggers "$WEEKLY_REPORT_CRON"` using a GitHub secret.
+  "secrets": {
+    "required": [
+      "GEMINI_API_KEY",
+      "RESEND_API_KEY",
+      "EMAIL_RECEIVER",
+      "EMAIL_TO"
+    ]
+  }
+}
