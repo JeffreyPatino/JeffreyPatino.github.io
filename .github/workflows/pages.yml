@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "assets/**"
       - "content/**"
+      - "data/experience*.json"
+      - "scripts/sync_experience.mjs"
       - "templates/**"
       - "writing/**"
       - "build_writing.py"
@@ -17,6 +19,8 @@ on:
       - "index.html"
       - "assets/**"
       - "content/**"
+      - "data/experience*.json"
+      - "scripts/sync_experience.mjs"
       - "templates/**"
       - "writing/**"
       - "build_writing.py"
@@ -44,8 +48,10 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate frontend JavaScript syntax
-        run: node --check assets/js/main.js
+      - name: Validate frontend JavaScript syntax and experience sync
+        run: |
+          node --check assets/js/main.js
+          node scripts/sync_experience.mjs --check
 
       - name: Stage public static site files only
         run: |

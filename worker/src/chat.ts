@@ -1,5 +1,10 @@
 import { jsonResponse } from "./cors";
-import { getBotConfigValue, logChatTurn, RESUME_DATA_CONFIG_KEY } from "./db";
+import {
+  getBotConfigValue,
+  logChatTurn,
+  PUBLIC_HIGHLIGHTS_CONFIG_KEY,
+  RESUME_DATA_CONFIG_KEY,
+} from "./db";
 import { buildSystemInstruction, fetchWebsiteContext } from "./prompt";
 
 const GEMINI_API_BASE =
@@ -492,7 +497,7 @@ export async function handleChatSubmission(
   }
 
   try {
-    const [websiteContext, resumeData] = await Promise.all([
+    const [websiteContext, resumeData, publicHighlights] = await Promise.all([
       fetchWebsiteContext(fetchImpl),
       env.CHAT_DB
         ? getBotConfigValue(env.CHAT_DB, RESUME_DATA_CONFIG_KEY).catch((error) => {
@@ -506,10 +511,25 @@ export async function handleChatSubmission(
             return null;
           })
         : Promise.resolve(null),
+      env.CHAT_DB
+        ? getBotConfigValue(env.CHAT_DB, PUBLIC_HIGHLIGHTS_CONFIG_KEY).catch(
+            (error) => {
+              console.error(
+                JSON.stringify({
+                  event: "highlights_config_load_error",
+                  sessionId: normalized.sessionId,
+                  error: error instanceof Error ? error.message : String(error),
+                }),
+              );
+              return null;
+            },
+          )
+        : Promise.resolve(null),
     ]);
     const systemInstructionText = buildSystemInstruction(
       websiteContext,
       resumeData,
+      publicHighlights,
     );
 
     const outcome = await generateReplyWithFallback(

@@ -1,0 +1,56 @@
+{
+  "currentTitle": "Senior Software Engineer",
+  "currentCompany": "Optum",
+  "work": [
+    {
+      "title": "Senior Software Engineer",
+      "organization": "Optum",
+      "location": "Remote",
+      "startDate": "2026-10",
+      "endDate": "present",
+      "dateDisplay": "October 2026 - Present"
+    },
+    {
+      "title": "Software Engineer",
+      "organization": "Optum",
+      "location": "Remote",
+      "startDate": "2022-06",
+      "endDate": "2026-10",
+      "dateDisplay": "June 2022 - October 2026"
+    },
+    {
+      "title": "Technology Development Program Associate",
+      "organization": "Optum",
+      "location": "Remote",
+      "startDate": "2021-06",
+      "endDate": "2022-05",
+      "dateDisplay": "June 2021 - May 2022"
+    },
+    {
+      "title": "Technology Development Program Intern",
+      "organization": "Optum",
+      "location": "Remote",
+      "startDate": "2020-06",
+      "endDate": "2020-08",
+      "dateDisplay": "June 2020 - August 2020"
+    },
+    {
+      "title": "Financial Analyst Intern",
+      "organization": "Johnson & Johnson",
+      "location": "New Brunswick, NJ",
+      "startDate": "2019-06",
+      "endDate": "2019-08",
+      "dateDisplay": "June 2019 - August 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Rutgers University",
+      "degree": "B.S.",
+      "area": "Business Analytics and Information Technology and B.S. in Finance",
+      "location": "New Brunswick, NJ",
+      "date": "2021-05",
+      "dateDisplay": "May 2021"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "work": {
+    "Optum|Senior Software Engineer": {
+      "tech": ["Scala", "Spark", "AWS", "Java", "Kafka", "OpenSearch"]
+    },
+    "Optum|Software Engineer": {
+      "tech": ["Scala", "Spark", "AWS", "Java", "Python", "SQL"]
+    },
+    "Optum|Technology Development Program Associate": {
+      "tech": ["Angular", "TypeScript", "Python", "Azure", "SQL"]
+    },
+    "Optum|Technology Development Program Intern": {
+      "dateDisplay": "Summer 2020",
+      "tech": ["Angular", "TypeScript", "Azure", "Excel", "SQL"]
+    },
+    "Johnson & Johnson|Financial Analyst Intern": {
+      "dateDisplay": "Summer 2019",
+      "tech": ["VBA", "Excel", "SharePoint", "PowerPoint"]
+    }
+  },
+  "education": {
+    "Rutgers University": {
+      "displayTitle": "Business Analytics & Information Technology and Finance",
+      "dateDisplay": "Class of 2021",
+      "sortKey": "2021-05",
+      "tech": ["R", "Python", "AWS", "Excel", "SQL"]
+    }
+  }
+}

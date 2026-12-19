@@ -19,6 +19,7 @@ export interface LogChatTurnParams {
 }
 
 export const RESUME_DATA_CONFIG_KEY = "resume_data";
+export const PUBLIC_HIGHLIGHTS_CONFIG_KEY = "public_highlights";
 const MARK_REPORTED_BATCH_SIZE = 50;
 
 function isDuplicateColumnError(error: unknown): boolean {

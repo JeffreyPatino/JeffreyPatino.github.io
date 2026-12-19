@@ -162,9 +162,10 @@ describe("stripHtmlToText", () => {
 });
 
 describe("handleChatSubmission", () => {
-  it("sends systemInstruction (with externalized D1 resume_data) and multi-turn contents to Gemini and logs asynchronously", async () => {
+  it("sends systemInstruction (with externalized D1 resume_data and public_highlights) and multi-turn contents to Gemini and logs asynchronously", async () => {
     const { db, inserted } = createMockDb([], {
       resume_data: "Sample externalized resume fixture for testing.",
+      public_highlights: "Sample approved coursework and project highlights fixture.",
     });
     const waitUntilPromises: Promise<unknown>[] = [];
     const ctx = {
@@ -239,6 +240,9 @@ describe("handleChatSubmission", () => {
     expect(sentBody?.systemInstruction).toBeDefined();
     expect(JSON.stringify(sentBody?.systemInstruction)).toContain(
       "Sample externalized resume fixture for testing.",
+    );
+    expect(JSON.stringify(sentBody?.systemInstruction)).toContain(
+      "Sample approved coursework and project highlights fixture.",
     );
     expect((sentBody?.contents as unknown[]).length).toBe(3);
 

@@ -123,11 +123,18 @@ export async function fetchWebsiteContext(
 export function buildSystemInstruction(
   websiteContext: string,
   resumeData?: string | null,
+  publicHighlights?: string | null,
 ): string {
   const trimmedResume = typeof resumeData === "string" ? resumeData.trim() : "";
   const resumeSection = trimmedResume
     ? trimmedResume
     : "Structured resume data is currently unavailable; rely on the live website content below.";
 
-  return `${BASE_SYSTEM_PROMPT}\n--- RESUME DATA ---\n${resumeSection}\n\n--- LIVE WEBSITE CONTENT (PORTFOLIO & WRITING) ---\n${websiteContext}`;
+  const trimmedHighlights =
+    typeof publicHighlights === "string" ? publicHighlights.trim() : "";
+  const highlightsBlock = trimmedHighlights
+    ? `\n\n--- ADDITIONAL APPROVED HIGHLIGHTS (COURSEWORK & PROJECTS) ---\n${trimmedHighlights}`
+    : "";
+
+  return `${BASE_SYSTEM_PROMPT}\n--- RESUME DATA ---\n${resumeSection}${highlightsBlock}\n\n--- LIVE WEBSITE CONTENT (PORTFOLIO & WRITING) ---\n${websiteContext}`;
 }

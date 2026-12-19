@@ -1,0 +1,97 @@
+name: Sync Experience from Career Hub
+
+on:
+  repository_dispatch:
+    types: [career-hub-experience-update]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-experience
+  cancel-in-progress: false
+
+jobs:
+  sync_pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Write dispatched experience payload
+        if: github.event_name == 'repository_dispatch'
+        env:
+          EXPERIENCE_JSON: ${{ toJson(github.event.client_payload.experience) }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const payload = JSON.parse(process.env.EXPERIENCE_JSON || "null");
+            if (!payload || typeof payload !== "object" || !Array.isArray(payload.work)) {
+              throw new Error("Invalid client_payload.experience received.");
+            }
+            fs.writeFileSync("data/experience.json", JSON.stringify(payload, null, 2) + "\n", "utf8");
+          '
+
+      - name: Regenerate index.html from data/experience.json
+        run: |
+          node scripts/sync_experience.mjs
+          node scripts/sync_experience.mjs --check
+          node --check assets/js/main.js
+
+      - name: Open or update pull request if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINKEDIN_REMINDER: ${{ github.event.client_payload.linkedin_reminder }}
+          SOURCE_SHA: ${{ github.event.client_payload.source_sha }}
+        run: |
+          if git diff --quiet data/experience.json index.html; then
+            echo "No changes to data/experience.json or index.html; skipping PR."
+            exit 0
+          fi
+
+          BRANCH="chore/career-hub-sync"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add data/experience.json index.html
+          CURRENT_TITLE=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("data/experience.json","utf8")).currentTitle || "Profile")')
+          git commit -m "chore(experience): sync role updates from career-hub (${CURRENT_TITLE})"
+          git push --force-with-lease origin "$BRANCH"
+
+          {
+            echo "## Automated Experience Sync from \`career-hub\`"
+            echo ""
+            echo "Updated \`data/experience.json\` and regenerated \`index.html\` from \`career-hub\` (source commit \`${SOURCE_SHA:-manual}\`)."
+            echo ""
+            echo "- Review the updated Experience timeline and site-wide title (\`${CURRENT_TITLE}\`)."
+            echo "- If a brand-new role was added, optionally add its tech tag bubbles in \`data/experience-ui.json\` and re-run \`node scripts/sync_experience.mjs\` before merging."
+            if [ -n "$LINKEDIN_REMINDER" ]; then
+              echo ""
+              echo "### LinkedIn Reminder"
+              echo '```text'
+              echo "$LINKEDIN_REMINDER"
+              echo '```'
+            fi
+          } > /tmp/pr_body.md
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body-file /tmp/pr_body.md
+            echo "Updated existing PR #${EXISTING_PR}."
+          else
+            gh pr create \
+              --base master \
+              --head "$BRANCH" \
+              --title "chore(experience): sync role updates (${CURRENT_TITLE})" \
+              --body-file /tmp/pr_body.md
+          fi
