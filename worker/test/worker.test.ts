@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import worker from "../src/index";
 import {
   GEMINI_MODEL_CHAIN,
   handleChatSubmission,
@@ -7,7 +8,9 @@ import {
   WORKERS_AI_DISPLAY_NAME,
   WORKERS_AI_MODEL,
 } from "../src/chat";
+import { isAllowedOrigin } from "../src/cors";
 import { ChatLogRow } from "../src/db";
+import { handleEmailSubmission, sanitizeHeaderValue } from "../src/email";
 import { stripHtmlToText } from "../src/prompt";
 import {
   buildWeeklyReportEmail,
@@ -580,5 +583,164 @@ describe("weekly report", () => {
       runWeeklyChatReport(env, Date.now(), mockFetch as unknown as typeof fetch),
     ).rejects.toThrow("HTTP 429");
     expect(markedUpdates).toHaveLength(0);
+  });
+});
+
+describe("CORS origin allowlist & security guards", () => {
+  const ctx = {
+    waitUntil() {},
+    passThroughOnException() {},
+  } as unknown as ExecutionContext;
+  const env = {
+    GEMINI_API_KEY: "test-key",
+    RESEND_API_KEY: "resend-key",
+    EMAIL_RECEIVER: "sender@example.com",
+    EMAIL_TO: "to@example.com",
+  } as Env;
+
+  it("allows production and local dev origins and blocks third-party origins", async () => {
+    expect(isAllowedOrigin("https://jeffreypatino.github.io")).toBe(true);
+    expect(isAllowedOrigin("http://127.0.0.1:4173")).toBe(true);
+    expect(isAllowedOrigin("http://localhost:8080")).toBe(true);
+    expect(isAllowedOrigin("https://evil.example")).toBe(false);
+    expect(isAllowedOrigin("https://jeffreypatino.github.io.evil.example")).toBe(false);
+
+    const allowedPreflight = await worker.fetch(
+      new Request("https://personal-website.jeffreypatino.workers.dev/chat", {
+        method: "OPTIONS",
+        headers: { Origin: "https://jeffreypatino.github.io" },
+      }),
+      env,
+      ctx,
+    );
+    expect(allowedPreflight.status).toBe(204);
+    expect(allowedPreflight.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://jeffreypatino.github.io",
+    );
+    expect(allowedPreflight.headers.get("Vary")).toBe("Origin");
+
+    const blockedPreflight = await worker.fetch(
+      new Request("https://personal-website.jeffreypatino.workers.dev/chat", {
+        method: "OPTIONS",
+        headers: { Origin: "https://evil.example" },
+      }),
+      env,
+      ctx,
+    );
+    expect(blockedPreflight.status).toBe(403);
+    expect(blockedPreflight.headers.get("Access-Control-Allow-Origin")).toBeNull();
+
+    const blockedPost = await worker.fetch(
+      new Request("https://personal-website.jeffreypatino.workers.dev/email", {
+        method: "POST",
+        headers: {
+          Origin: "https://evil.example",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: "Bob", email: "bob@example.com", message: "Hi" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(blockedPost.status).toBe(403);
+    expect(blockedPost.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+
+  it("validates email input, sanitizes subject headers, enforces size limits, and drops honeypot spam", async () => {
+    expect(sanitizeHeaderValue("Jane\r\nBcc: attacker@evil.com")).toBe(
+      "Jane Bcc: attacker@evil.com",
+    );
+
+    const mockFetch = vi.fn(async () => new Response(JSON.stringify({ id: "e1" }), { status: 200 }));
+
+    // Invalid email
+    const badEmailRes = await handleEmailSubmission(
+      new Request("https://personal-website.jeffreypatino.workers.dev/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Jane", email: "not-an-email", message: "Hello" }),
+      }),
+      env,
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(badEmailRes.status).toBe(400);
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    // Honeypot triggered -> silent 200 without calling Resend
+    const honeypotRes = await handleEmailSubmission(
+      new Request("https://personal-website.jeffreypatino.workers.dev/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Spam Bot",
+          email: "bot@spam.example",
+          message: "Buy links",
+          website: "https://spam.example",
+        }),
+      }),
+      env,
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(honeypotRes.status).toBe(200);
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    // Oversized payload -> 413
+    const hugeRes = await handleEmailSubmission(
+      new Request("https://personal-website.jeffreypatino.workers.dev/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Jane",
+          email: "jane@example.com",
+          message: "a".repeat(20_000),
+        }),
+      }),
+      env,
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(hugeRes.status).toBe(413);
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    // Valid submission with newline in name -> sanitized subject
+    const okRes = await handleEmailSubmission(
+      new Request("https://personal-website.jeffreypatino.workers.dev/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://jeffreypatino.github.io",
+        },
+        body: JSON.stringify({
+          name: "Jane\r\nDoe",
+          email: "jane@example.com",
+          message: "Interested in connecting!",
+        }),
+      }),
+      env,
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://jeffreypatino.github.io",
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const resendCall = mockFetch.mock.calls[0] as unknown as [string, RequestInit];
+    const sentPayload = JSON.parse(String(resendCall[1].body)) as { subject: string };
+    expect(sentPayload.subject).toBe("New submission from Jane Doe");
+  });
+
+  it("rejects oversized /chat payloads with 413", async () => {
+    const mockFetch = vi.fn();
+    const res = await handleChatSubmission(
+      new Request("https://personal-website.jeffreypatino.workers.dev/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: "x".repeat(70_000) }),
+      }),
+      env,
+      ctx,
+      mockFetch as unknown as typeof fetch,
+    );
+    expect(res.status).toBe(413);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

@@ -763,6 +763,15 @@ section[id] {
   gap: 0.75rem;
 }
 
+.contact__honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .contact__status {
   font-size: var(--small-font-size);
   line-height: 1.5;

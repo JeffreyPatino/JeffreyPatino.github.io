@@ -1,6 +1,7 @@
 export const WEBSITE_URL = "https://jeffreypatino.github.io/";
 const WEBSITE_CACHE_KEY = "https://jeffreypatino.github.io/__chatbot_context_v1";
 const WEBSITE_CACHE_TTL_SECONDS = 900; // 15 minutes
+const WEBSITE_FETCH_TIMEOUT_MS = 4000;
 const MAX_WEBSITE_TEXT_CHARS = 12000;
 
 // Behavioral prompt template only; structured resume/knowledge text is stored externally in D1 (bot_config.resume_data).
@@ -78,6 +79,7 @@ export async function fetchWebsiteContext(
   try {
     const response = await fetchImpl(WEBSITE_URL, {
       headers: { Accept: "text/html" },
+      signal: AbortSignal.timeout(WEBSITE_FETCH_TIMEOUT_MS),
     });
 
     if (!response.ok) {
