@@ -3,19 +3,38 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="A look into the Coldcard RNG entropy collapse, tracing how a C preprocessor directive mismatch and refactored API calls caused a silent fallback to a non-cryptographic PRNG.">
+        <link rel="canonical" href="https://jeffreypatino.github.io/writing/coldcard-rng-entropy-failure.html">
+
+        <!--====================== OPEN GRAPH / SOCIAL =======================-->
+        <meta property="og:type" content="article">
+        <meta property="og:site_name" content="Jeffrey Patino">
+        <meta property="og:title" content="Coldcard RNG Entropy Failure: C Preprocessor Traps - Jeffrey Patino">
+        <meta property="og:description" content="A look into the Coldcard RNG entropy collapse, tracing how a C preprocessor directive mismatch and refactored API calls caused a silent fallback to a non-cryptographic PRNG.">
+        <meta property="og:url" content="https://jeffreypatino.github.io/writing/coldcard-rng-entropy-failure.html">
+        <meta property="og:image" content="https://jeffreypatino.github.io/assets/img/og-preview.jpg">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Coldcard RNG Entropy Failure: C Preprocessor Traps - Jeffrey Patino">
+        <meta name="twitter:description" content="A look into the Coldcard RNG entropy collapse, tracing how a C preprocessor directive mismatch and refactored API calls caused a silent fallback to a non-cryptographic PRNG.">
+        <meta name="twitter:image" content="https://jeffreypatino.github.io/assets/img/og-preview.jpg">
+
+        <!--====================== FONTS =======================-->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
 
         <!--====================== UNICONS =======================-->
         <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/line.css">
-        <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/solid.css">
 
         <!--====================== PRISM HIGHLIGHTING =======================-->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
         
         <!--======================== CSS =========================-->
-        <link rel="stylesheet" href="../assets/css/styles.css?v=1.8">
+        <link rel="stylesheet" href="../assets/css/styles.css?v=1.9">
 
         <title>Coldcard RNG Entropy Failure: C Preprocessor Traps - Jeffrey Patino</title>
         <link rel="icon" href="../assets/img/jp.png" type="image/png">
+        <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
     </head>
     <body>
         <script>(function(){try{var t=localStorage.getItem('selected-theme')||'system';if(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.body.classList.add('dark-theme');}}catch(e){}})();</script>
@@ -52,7 +71,9 @@
                             </a>
                         </li>
                     </ul>
-                    <i class="uil uil-times nav__close" id="nav-close"></i>
+                    <button type="button" class="nav__close" id="nav-close" aria-label="Close navigation menu">
+                        <i class="uil uil-times" aria-hidden="true"></i>
+                    </button>
                 </div>
 
                 <div class="nav__btns">
@@ -88,9 +109,9 @@
                         </div>
                     </div>
 
-                    <div class="nav__toggle" id="nav-toggle">
-                        <i class="uil uil-apps"></i>
-                    </div>
+                    <button type="button" class="nav__toggle" id="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-menu">
+                        <i class="uil uil-apps" aria-hidden="true"></i>
+                    </button>
                 </div>
             </nav>
         </header>
@@ -279,11 +300,14 @@ Pre-Incident Artifacts     ──┘</code></pre>
             <div class="footer__bg">
                 <div class="footer__container container grid">
                     <div>
-                        <h1 class="footer__title">Jeffrey</h1>
+                        <span class="footer__title">Jeffrey</span>
                         <span class="footer__subtitle">Senior Software Engineer</span>
                     </div>
 
                     <ul class="footer__links">
+                        <li>
+                            <a href="../index.html#experience" class="footer__link">Experience</a>
+                        </li>
                         <li>
                             <a href="../index.html#portfolio" class="footer__link">Portfolio</a>
                         </li>
@@ -296,12 +320,12 @@ Pre-Incident Artifacts     ──┘</code></pre>
                     </ul>
 
                     <div class="footer__socials">
-                        <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" class="footer__social">
-                            <i class="uil uil-linkedin-alt"></i>
+                        <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" rel="noopener noreferrer" class="footer__social" aria-label="LinkedIn profile">
+                            <i class="uil uil-linkedin-alt" aria-hidden="true"></i>
                         </a>
 
-                        <a href="https://github.com/JeffreyPatino" target="_blank" class="footer__social">
-                            <i class="uil uil-github-alt"></i>
+                        <a href="https://github.com/JeffreyPatino" target="_blank" rel="noopener noreferrer" class="footer__social" aria-label="GitHub profile">
+                            <i class="uil uil-github-alt" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -311,13 +335,13 @@ Pre-Incident Artifacts     ──┘</code></pre>
         </footer>
 
         <!--==================== SCROLL TOP ====================-->
-        <a href="#" class="scrollup" id="scroll-up">
-            <i class="uil uil-arrow-up scrollup__icon"></i>
+        <a href="#" class="scrollup" id="scroll-up" aria-label="Scroll to top">
+            <i class="uil uil-arrow-up scrollup__icon" aria-hidden="true"></i>
         </a>
 
         <!--==================== JS ====================-->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-        <script src="../assets/js/main.js?v=1.8"></script>
+        <script src="../assets/js/main.js?v=1.9"></script>
     </body>
 </html>

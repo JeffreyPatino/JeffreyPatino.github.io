@@ -3,16 +3,36 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Jeffrey Patino — Senior Software Engineer building healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.">
+        <link rel="canonical" href="https://jeffreypatino.github.io/">
 
-        <!--======================UNICONS=======================-->
+        <!--====================== OPEN GRAPH / SOCIAL =======================-->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Jeffrey Patino">
+        <meta property="og:title" content="Jeffrey Patino - Senior Software Engineer">
+        <meta property="og:description" content="Senior Software Engineer building healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.">
+        <meta property="og:url" content="https://jeffreypatino.github.io/">
+        <meta property="og:image" content="https://jeffreypatino.github.io/assets/img/og-preview.jpg">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Jeffrey Patino - Senior Software Engineer">
+        <meta name="twitter:description" content="Senior Software Engineer building healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.">
+        <meta name="twitter:image" content="https://jeffreypatino.github.io/assets/img/og-preview.jpg">
+
+        <!--====================== FONTS & PRELOAD =======================-->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+        <link rel="preload" as="image" href="assets/img/profile-picture.png">
+
+        <!--====================== UNICONS =======================-->
         <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/line.css">
-        <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/solid.css">
         
-        <!--========================CSS=========================-->
-        <link rel="stylesheet" href="assets/css/styles.css?v=1.8">
+        <!--======================== CSS =========================-->
+        <link rel="stylesheet" href="assets/css/styles.css?v=1.9">
 
         <title>Jeffrey Patino - Senior Software Engineer</title>
         <link rel="icon" href="assets/img/jp.png" type="image/png">
+        <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     </head>
     <body>
         <script>(function(){try{var t=localStorage.getItem('selected-theme')||'system';if(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.body.classList.add('dark-theme');}}catch(e){}})();</script>
@@ -49,7 +69,9 @@
                             </a>
                         </li>
                     </ul>
-                    <i class="uil uil-times nav__close" id="nav-close"></i>
+                    <button type="button" class="nav__close" id="nav-close" aria-label="Close navigation menu">
+                        <i class="uil uil-times" aria-hidden="true"></i>
+                    </button>
                 </div>
 
                 <div class="nav__btns">
@@ -85,9 +107,9 @@
                         </div>
                     </div>
 
-                    <div class="nav__toggle" id="nav-toggle">
-                        <i class="uil uil-apps"></i>
-                    </div>
+                    <button type="button" class="nav__toggle" id="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-menu">
+                        <i class="uil uil-apps" aria-hidden="true"></i>
+                    </button>
                 </div>
             </nav>
         </header>
@@ -99,17 +121,18 @@
                 <div class="home__container container grid">
                     <div class="home__content grid">
                         <div class="home__social">
-                            <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" class="home__social-icon">
-                                <i class="uil uil-linkedin-alt"></i>
+                            <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" rel="noopener noreferrer" class="home__social-icon" aria-label="LinkedIn profile">
+                                <i class="uil uil-linkedin-alt" aria-hidden="true"></i>
                             </a>
 
-                            <a href="https://github.com/JeffreyPatino" target="_blank" class="home__social-icon">
-                                <i class="uil uil-github-alt"></i>
+                            <a href="https://github.com/JeffreyPatino" target="_blank" rel="noopener noreferrer" class="home__social-icon" aria-label="GitHub profile">
+                                <i class="uil uil-github-alt" aria-hidden="true"></i>
                             </a>
                         </div>
 
                         <div class="home__img">
-                            <svg class="home__blob" viewBox="0 0 200 187" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                            <svg class="home__blob" viewBox="0 0 200 187" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Portrait of Jeffrey Patino">
+                                <title>Portrait of Jeffrey Patino</title>
                                 <mask id="mask0" mask-type="alpha">
                                     <path d="M190.312 36.4879C206.582 62.1187 201.309 102.826 182.328 134.186C163.346 165.547 
                                     130.807 187.559 100.226 186.353C69.6454 185.297 41.0228 161.023 21.7403 129.362C2.45775 
@@ -122,14 +145,14 @@
                                     129.362C2.45775 97.8511 -7.48481 59.1033 6.67581 34.5279C20.9871 10.1032 59.7028 
                                     -0.149132 97.9666 0.00163737C136.23 0.303176 174.193 10.857 190.312 36.4879Z"/>
                                     
-                                    <image class="home__blob-img" x='18' href="assets/img/Profile Picture.png" xlink:href="assets/img/Profile Picture.png"/>
+                                    <image class="home__blob-img" x="18" href="assets/img/profile-picture.png" xlink:href="assets/img/profile-picture.png"/>
                                 </g>
                             </svg>
                         </div>
                         <div class="home__data">
                             <h1 class="home__title">Hi, I'm Jeffrey</h1>
-                            <h3 class="home__subtitle">Senior Software Engineer</h3>
-                            <p class="home__description">Senior Software Engineer leading healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.</p>
+                            <p class="home__subtitle">Senior Software Engineer</p>
+                            <p class="home__description">Building and leading healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.</p>
                             <a href="#contact" class="button button--flex">
                                 Contact Me <i class="uil uil-message button__icon"></i>
                             </a>
@@ -311,7 +334,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/tab-splitter.jpg" alt="Tab Splitter" class="portfolio__logo" style="border-radius: 20px;">
+                                <img src="assets/img/tab-splitter.jpg" alt="Tab Splitter" class="portfolio__logo portfolio__logo--rounded" width="240" height="240" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">Tab Splitter</h3>
@@ -337,7 +360,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/world-cup-calendar.svg" alt="World Cup 2026 Calendar" class="portfolio__logo">
+                                <img src="assets/img/world-cup-calendar.svg" alt="World Cup 2026 Calendar" class="portfolio__logo" width="180" height="120" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">FIFA World Cup 2026 Calendar Worker</h3>
@@ -364,7 +387,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/JeffreyPatino.github.io.png" alt="Personal Website" class="portfolio__logo">
+                                <img src="assets/img/personal-website.jpg" alt="Personal Website" class="portfolio__logo" width="360" height="189" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">Personal Portfolio Website</h3>
@@ -379,7 +402,7 @@
                                     <span class="portfolio__tech">Workers AI</span>
                                     <span class="portfolio__tech">Resend</span>
                                 </div>
-                                <a href="https://jeffreypatino.github.io" target="_blank" class="portfolio__demo">
+                                <a href="https://jeffreypatino.github.io" target="_blank" rel="noopener noreferrer" class="portfolio__demo">
                                     Live Site <i class="uil uil-external-link-alt"></i>
                                 </a>
                                 <a href="https://github.com/JeffreyPatino/JeffreyPatino.github.io" target="_blank" rel="noopener noreferrer" class="portfolio__demo">
@@ -393,7 +416,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/Algorithmic Trading.png" alt="Algorithmic Trading Strategies" class="portfolio__logo">
+                                <img src="assets/img/algorithmic-trading.jpg" alt="Algorithmic Trading Strategies" class="portfolio__logo" width="360" height="180" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">Algorithmic Trading Strategies in Python</h3>
@@ -415,7 +438,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/ai-agent.svg" alt="AI Coding Agent" class="portfolio__logo">
+                                <img src="assets/img/ai-agent.svg" alt="AI Coding Agent" class="portfolio__logo" width="180" height="120" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">AI Coding Agent (Gemini API)</h3>
@@ -436,7 +459,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/espp-calculator.svg" alt="ESPP Return Calculator" class="portfolio__logo">
+                                <img src="assets/img/espp-calculator.svg" alt="ESPP Return Calculator" class="portfolio__logo" width="180" height="120" loading="lazy" decoding="async">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">ESPP Return Calculator</h3>
@@ -457,7 +480,7 @@
                         </div>
                     </article>
                 </div>
-                <div class="container" style="display:flex; justify-content:center; margin-top:2rem;">
+                <div class="container portfolio__cta">
                     <a href="https://github.com/JeffreyPatino?tab=repositories" target="_blank" rel="noopener noreferrer" class="button button--flex">
                         See All Projects <i class="uil uil-external-link-alt button__icon"></i>
                     </a>
@@ -520,7 +543,7 @@
                         </div>
                         <div class="contact__content">
                             <label for="message" class="contact__label">Message</label>
-                            <textarea name="message" id="message" cols="0" rows="7" class="contact__input" required></textarea>
+                            <textarea name="message" id="message" rows="7" class="contact__input" required></textarea>
                         </div>
 
                         <div class="contact__actions">
@@ -540,11 +563,14 @@
             <div class="footer__bg">
                 <div class="footer__container container grid">
                     <div>
-                        <h1 class="footer__title">Jeffrey</h1>
+                        <span class="footer__title">Jeffrey</span>
                         <span class="footer__subtitle">Senior Software Engineer</span>
                     </div>
 
                     <ul class="footer__links">
+                        <li>
+                            <a href="#experience" class="footer__link">Experience</a>
+                        </li>
                         <li>
                             <a href="#portfolio" class="footer__link">Portfolio</a>
                         </li>
@@ -557,12 +583,12 @@
                     </ul>
 
                     <div class="footer__socials">
-                        <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" class="footer__social">
-                            <i class="uil uil-linkedin-alt"></i>
+                        <a href="https://www.linkedin.com/in/jeffreypatino/" target="_blank" rel="noopener noreferrer" class="footer__social" aria-label="LinkedIn profile">
+                            <i class="uil uil-linkedin-alt" aria-hidden="true"></i>
                         </a>
 
-                        <a href="https://github.com/JeffreyPatino" target="_blank" class="footer__social">
-                            <i class="uil uil-github-alt"></i>
+                        <a href="https://github.com/JeffreyPatino" target="_blank" rel="noopener noreferrer" class="footer__social" aria-label="GitHub profile">
+                            <i class="uil uil-github-alt" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -572,16 +598,16 @@
         </footer>
         
         <!--==================== SCROLL TOP ====================-->
-        <a href="#" class="scrollup" id="scroll-up">
-            <i class="uil uil-arrow-up scrollup__icon"></i>
+        <a href="#" class="scrollup" id="scroll-up" aria-label="Scroll to top">
+            <i class="uil uil-arrow-up scrollup__icon" aria-hidden="true"></i>
         </a>
 
         <!--==================== CHATBOT ====================-->
-        <div class="chatbot-toggle" id="chatbot-toggle">
-            <i class="uil uil-comment-alt-dots chatbot-toggle__icon"></i>
-        </div>
+        <button type="button" class="chatbot-toggle" id="chatbot-toggle" aria-label="Open Jeffrey's AI assistant" aria-expanded="false" aria-controls="chatbot-container">
+            <i class="uil uil-comment-alt-dots chatbot-toggle__icon" aria-hidden="true"></i>
+        </button>
 
-        <div class="chatbot-container" id="chatbot-container">
+        <div class="chatbot-container" id="chatbot-container" role="dialog" aria-label="Ask Jeffrey's AI assistant">
             <div class="chatbot-header">
                 <h3>Ask Jeffrey's AI</h3>
                 <div class="chatbot-header__actions">
@@ -602,7 +628,7 @@
                     <span class="chatbot-context__tag">Coursework</span>
                 </div>
             </div>
-            <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chatbot-messages" id="chatbot-messages" aria-live="polite" aria-relevant="additions">
                 <div class="chatbot-message chatbot-message--bot">
                     <div class="chatbot-message__content">
                         Hi! I'm Jeffrey's AI assistant — ask me about his engineering work, AI projects, coursework, or portfolio.
@@ -619,6 +645,6 @@
         </div>
 
         <!--==================== MAIN JS ====================-->
-        <script src="assets/js/main.js?v=1.8"></script>
+        <script src="assets/js/main.js?v=1.9"></script>
     </body>
 </html>

@@ -5,29 +5,41 @@ const navMenu = document.getElementById("nav-menu"),
 
 /*===== MENU SHOW =====*/
 /* Validate if constant exists */
-if (navToggle) {
+if (navToggle && navMenu) {
     navToggle.addEventListener("click", () => {
         navMenu.classList.add("show-menu")
+        navToggle.setAttribute("aria-expanded", "true")
     })
 }
 
 /*===== MENU HIDDEN =====*/
 /* Validate if constant exists */
+function closeNavMenu() {
+    if (!navMenu) return
+    navMenu.classList.remove("show-menu")
+    if (navToggle) {
+        navToggle.setAttribute("aria-expanded", "false")
+    }
+}
+
 if (navClose) {
     navClose.addEventListener("click", () => {
-        navMenu.classList.remove("show-menu")
+        closeNavMenu()
+        if (navToggle) navToggle.focus()
     })
 }
 
 /*==================== REMOVE MENU MOBILE ====================*/
 const navLink = document.querySelectorAll(".nav__link")
 
-function linkAction() {
-    const navMenu = document.getElementById("nav-menu")
-    // When we click on each nav__link, we remove the show-menu class
-    navMenu.classList.remove("show-menu")
-}
-navLink.forEach(n => n.addEventListener("click", linkAction))
+navLink.forEach(n => n.addEventListener("click", closeNavMenu))
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && navMenu && navMenu.classList.contains("show-menu")) {
+        closeNavMenu()
+        if (navToggle) navToggle.focus()
+    }
+})
 
 /*==================== EXPERIENCE TABS ====================*/
 const tabs = document.querySelectorAll("[data-target]"),
@@ -496,8 +508,9 @@ function renderFormattedBotContent(container, text) {
 
 // Toggle chatbot visibility
 function toggleChatbot() {
-  chatbotContainer.classList.toggle('show');
-  if (chatbotContainer.classList.contains('show')) {
+  const isOpen = chatbotContainer.classList.toggle('show');
+  chatbotToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (isOpen) {
     chatbotMessages.scrollTop =
       chatSession.messages.length === 0 ? 0 : chatbotMessages.scrollHeight;
     chatbotInput.focus();
@@ -508,9 +521,13 @@ function toggleChatbot() {
 }
 
 // Close chatbot
-function closeChatbot() {
+function closeChatbot(restoreFocus = false) {
   chatbotContainer.classList.remove('show');
+  chatbotToggle.setAttribute('aria-expanded', 'false');
   chatbotToggle.style.display = 'flex';
+  if (restoreFocus) {
+    chatbotToggle.focus();
+  }
 }
 
 // Add message to chat
@@ -721,7 +738,7 @@ if (chatbotToggle && chatbotContainer && chatbotClose && chatbotInput && chatbot
 
   // Event listeners
   chatbotToggle.addEventListener('click', toggleChatbot);
-  chatbotClose.addEventListener('click', closeChatbot);
+  chatbotClose.addEventListener('click', () => closeChatbot(true));
   if (chatbotReset) {
     chatbotReset.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -737,6 +754,12 @@ if (chatbotToggle && chatbotContainer && chatbotClose && chatbotInput && chatbot
     }
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatbotContainer.classList.contains('show')) {
+      closeChatbot(true);
+    }
+  });
+
   // Close chatbot when clicking outside
   document.addEventListener('click', (e) => {
     if (
@@ -744,7 +767,7 @@ if (chatbotToggle && chatbotContainer && chatbotClose && chatbotInput && chatbot
       !chatbotContainer.contains(e.target) &&
       !chatbotToggle.contains(e.target)
     ) {
-      closeChatbot();
+      closeChatbot(false);
     }
   });
 }
