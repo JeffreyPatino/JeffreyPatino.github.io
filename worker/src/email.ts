@@ -1,6 +1,13 @@
 import { textResponse } from "./cors";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
+const RESEND_TIMEOUT_MS = 10_000;
+export const MAX_EMAIL_BODY_BYTES = 16_384;
+export const MAX_NAME_CHARS = 100;
+export const MAX_EMAIL_CHARS = 254;
+export const MAX_MESSAGE_CHARS = 5000;
+
+const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export interface ResendEmailPayload {
   from: string;
@@ -20,6 +27,13 @@ export function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
+export function sanitizeHeaderValue(input: string): string {
+  return input
+    .replace(/[\r\n\u0000-\u001F\u007F]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export async function sendResendEmail(
   apiKey: string,
   payload: ResendEmailPayload,
@@ -32,6 +46,7 @@ export async function sendResendEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
   });
 }
 
@@ -40,23 +55,63 @@ export async function handleEmailSubmission(
   env: Env,
   fetchImpl: typeof fetch = fetch,
 ): Promise<Response> {
+  const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_EMAIL_BODY_BYTES) {
+    return textResponse("Payload Too Large", 413, request);
+  }
+
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return textResponse("Invalid request body", 400, request);
+  }
+
+  if (new TextEncoder().encode(rawText).byteLength > MAX_EMAIL_BODY_BYTES) {
+    return textResponse("Payload Too Large", 413, request);
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
-    return textResponse("Invalid JSON payload", 400);
+    return textResponse("Invalid JSON payload", 400, request);
   }
 
   const record =
     typeof body === "object" && body !== null
       ? (body as Record<string, unknown>)
       : {};
-  const name = typeof record.name === "string" ? record.name.trim() : "";
-  const email = typeof record.email === "string" ? record.email.trim() : "";
+
+  // Silent honeypot: drop obvious automated spam without surfacing a validation hint.
+  const honeypot = typeof record.website === "string" ? record.website.trim() : "";
+  if (honeypot) {
+    console.log(JSON.stringify({ event: "contact_honeypot_triggered" }));
+    return textResponse("Success!", 200, request);
+  }
+
+  const name = typeof record.name === "string" ? sanitizeHeaderValue(record.name) : "";
+  const email = typeof record.email === "string" ? sanitizeHeaderValue(record.email) : "";
   const message = typeof record.message === "string" ? record.message.trim() : "";
 
   if (!name || !email || !message) {
-    return textResponse("Missing required fields", 400);
+    return textResponse("Missing required fields", 400, request);
+  }
+
+  if (name.length > MAX_NAME_CHARS) {
+    return textResponse(`Name must be ${MAX_NAME_CHARS} characters or fewer`, 400, request);
+  }
+
+  if (email.length > MAX_EMAIL_CHARS || !EMAIL_FORMAT_RE.test(email)) {
+    return textResponse("Please enter a valid email address", 400, request);
+  }
+
+  if (message.length > MAX_MESSAGE_CHARS) {
+    return textResponse(
+      `Message must be ${MAX_MESSAGE_CHARS} characters or fewer`,
+      400,
+      request,
+    );
   }
 
   const verifiedSender = env.EMAIL_RECEIVER;
@@ -83,10 +138,10 @@ export async function handleEmailSubmission(
         JSON.stringify({
           event: "resend_contact_email_error",
           status: response.status,
-          error: errorText,
+          error: errorText.slice(0, 500),
         }),
       );
-      return textResponse("Error sending email", 500);
+      return textResponse("Error sending email", 500, request);
     }
 
     console.log(
@@ -95,7 +150,7 @@ export async function handleEmailSubmission(
       }),
     );
 
-    return textResponse("Success!", 200);
+    return textResponse("Success!", 200, request);
   } catch (error) {
     console.error(
       JSON.stringify({
@@ -103,6 +158,6 @@ export async function handleEmailSubmission(
         error: error instanceof Error ? error.message : String(error),
       }),
     );
-    return textResponse("An internal error occurred", 500);
+    return textResponse("An internal error occurred", 500, request);
   }
 }

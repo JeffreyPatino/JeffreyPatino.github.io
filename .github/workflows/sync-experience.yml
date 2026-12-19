@@ -41,10 +41,12 @@ jobs:
             fs.writeFileSync("data/experience.json", JSON.stringify(payload, null, 2) + "\n", "utf8");
           '
 
-      - name: Regenerate index.html from data/experience.json
+      - name: Regenerate index.html, article template, and writing pages from data/experience.json
         run: |
           node scripts/sync_experience.mjs
+          python3 build_writing.py
           node scripts/sync_experience.mjs --check
+          python3 build_writing.py --check
           node --check assets/js/main.js
 
       - name: Open or update pull request if changed
@@ -53,8 +55,8 @@ jobs:
           LINKEDIN_REMINDER: ${{ github.event.client_payload.linkedin_reminder }}
           SOURCE_SHA: ${{ github.event.client_payload.source_sha }}
         run: |
-          if git diff --quiet data/experience.json index.html; then
-            echo "No changes to data/experience.json or index.html; skipping PR."
+          if git diff --quiet data/experience.json index.html templates/article_template.html writing; then
+            echo "No changes to experience or writing outputs; skipping PR."
             exit 0
           fi
 
@@ -63,7 +65,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git checkout -B "$BRANCH"
-          git add data/experience.json index.html
+          git add data/experience.json index.html templates/article_template.html writing
           CURRENT_TITLE=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync("data/experience.json","utf8")).currentTitle || "Profile")')
           git commit -m "chore(experience): sync role updates from career-hub (${CURRENT_TITLE})"
           git push --force-with-lease origin "$BRANCH"

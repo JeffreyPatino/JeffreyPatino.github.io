@@ -46,6 +46,7 @@ const WORKERS_AI_TIMEOUT_MS = 10000;
 export const UPSTREAM_UNAVAILABLE_MESSAGE =
   "Google's Gemini API and backup AI services are currently experiencing high traffic and couldn't respond in time. Please try again in a moment, or reach out to Jeffrey directly using the Contact Me form below.";
 
+const MAX_CHAT_BODY_BYTES = 65_536;
 export const MAX_HISTORY_MESSAGES = 20;
 const MAX_USER_MESSAGE_CHARS = 2000;
 const MAX_MODEL_MESSAGE_CHARS = 4000;
@@ -484,16 +485,32 @@ export async function handleChatSubmission(
   fetchImpl: typeof fetch = fetch,
   modelChain: readonly GeminiModelConfig[] = GEMINI_MODEL_CHAIN,
 ): Promise<Response> {
+  const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_CHAT_BODY_BYTES) {
+    return jsonResponse({ error: "Payload Too Large" }, 413, request);
+  }
+
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return jsonResponse({ error: "Invalid request body" }, 400, request);
+  }
+
+  if (new TextEncoder().encode(rawText).byteLength > MAX_CHAT_BODY_BYTES) {
+    return jsonResponse({ error: "Payload Too Large" }, 413, request);
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
-    return jsonResponse({ error: "Invalid JSON payload" }, 400);
+    return jsonResponse({ error: "Invalid JSON payload" }, 400, request);
   }
 
   const normalized = normalizeConversation(body);
   if (!normalized) {
-    return jsonResponse({ error: "Missing user message" }, 400);
+    return jsonResponse({ error: "Missing user message" }, 400, request);
   }
 
   try {
@@ -570,6 +587,7 @@ export async function handleChatSubmission(
           code: "UPSTREAM_AI_UNAVAILABLE",
         },
         503,
+        request,
       );
     }
 
@@ -594,12 +612,16 @@ export async function handleChatSubmission(
       }),
     );
 
-    return jsonResponse({
-      response: outcome.text,
-      sessionId: normalized.sessionId,
-      model: outcome.displayName,
-      modelId: outcome.modelId,
-    });
+    return jsonResponse(
+      {
+        response: outcome.text,
+        sessionId: normalized.sessionId,
+        model: outcome.displayName,
+        modelId: outcome.modelId,
+      },
+      200,
+      request,
+    );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
 
@@ -624,6 +646,7 @@ export async function handleChatSubmission(
         code: "INTERNAL_ERROR",
       },
       500,
+      request,
     );
   }
 }

@@ -52,10 +52,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate frontend JavaScript syntax and experience sync
+      - name: Validate frontend JavaScript syntax, experience sync, and writing build
         run: |
           node --check assets/js/main.js
           node scripts/sync_experience.mjs --check
+          python3 build_writing.py --check
 
       - name: Stage public static site files only
         run: |

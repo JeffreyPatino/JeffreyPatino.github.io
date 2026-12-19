@@ -28,7 +28,7 @@
         <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/line.css">
         
         <!--======================== CSS =========================-->
-        <link rel="stylesheet" href="assets/css/styles.css?v=1.9">
+        <link rel="stylesheet" href="assets/css/styles.css?v=2.0">
 
         <title>Jeffrey Patino - Senior Software Engineer</title>
         <link rel="icon" href="assets/img/jp.png" type="image/png">
@@ -531,19 +531,20 @@
                     </div>
 
                     <form action="" class="contact__form grid" id="contact-form">
+                        <input type="text" name="website" id="website" class="contact__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <div class="contact__inputs grid">
                             <div class="contact__content">
                                 <label for="name" class="contact__label">Name</label>
-                                <input type="text" name="name" id="name" class="contact__input" required>
+                                <input type="text" name="name" id="name" class="contact__input" maxlength="100" required>
                             </div>
                             <div class="contact__content">
                                 <label for="email" class="contact__label">Email</label>
-                                <input type="email" name="email" id="email" class="contact__input" required>
+                                <input type="email" name="email" id="email" class="contact__input" maxlength="254" required>
                             </div>
                         </div>
                         <div class="contact__content">
                             <label for="message" class="contact__label">Message</label>
-                            <textarea name="message" id="message" rows="7" class="contact__input" required></textarea>
+                            <textarea name="message" id="message" rows="7" class="contact__input" maxlength="5000" required></textarea>
                         </div>
 
                         <div class="contact__actions">
@@ -645,6 +646,6 @@
         </div>
 
         <!--==================== MAIN JS ====================-->
-        <script src="assets/js/main.js?v=1.9"></script>
+        <script src="assets/js/main.js?v=2.0" defer></script>
     </body>
 </html>

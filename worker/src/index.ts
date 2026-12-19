@@ -1,5 +1,5 @@
 import { handleChatSubmission } from "./chat";
-import { CORS_HEADERS, textResponse } from "./cors";
+import { buildCorsHeaders, resolveCorsOrigin, textResponse } from "./cors";
 import { handleEmailSubmission } from "./email";
 import { runWeeklyChatReport } from "./report";
 
@@ -10,16 +10,21 @@ export default {
     ctx: ExecutionContext,
   ): Promise<Response> {
     const url = new URL(request.url);
+    const cors = resolveCorsOrigin(request);
+
+    if (!cors.allowed) {
+      return textResponse("Origin Not Allowed", 403, request);
+    }
 
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
-        headers: CORS_HEADERS,
+        headers: buildCorsHeaders(request),
       });
     }
 
     if (request.method !== "POST") {
-      return textResponse("Method Not Allowed", 405);
+      return textResponse("Method Not Allowed", 405, request);
     }
 
     switch (url.pathname) {
@@ -30,7 +35,7 @@ export default {
         return handleChatSubmission(request, env, ctx);
 
       default:
-        return textResponse("Endpoint Not Found", 404);
+        return textResponse("Endpoint Not Found", 404, request);
     }
   },
 

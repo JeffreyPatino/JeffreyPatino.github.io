@@ -18,6 +18,7 @@ const repoRoot = path.resolve(__dirname, "..");
 const experiencePath = path.join(repoRoot, "data", "experience.json");
 const uiPath = path.join(repoRoot, "data", "experience-ui.json");
 const indexPath = path.join(repoRoot, "index.html");
+const articleTemplatePath = path.join(repoRoot, "templates", "article_template.html");
 
 const START_MARKER = "<!-- CAREER_HUB_EXPERIENCE_START -->";
 const END_MARKER = "<!-- CAREER_HUB_EXPERIENCE_END -->";
@@ -170,6 +171,15 @@ function syncIndexHtml(rawHtml, experience, ui) {
   return updated;
 }
 
+function syncArticleTemplateHtml(rawHtml, experience) {
+  const titleText = escapeHtml(experience.currentTitle || "Software Engineer");
+  const footerRe = /(<span class="footer__subtitle">)([^<]*)(<\/span>)/;
+  if (!footerRe.test(rawHtml)) {
+    throw new Error("Expected footer__subtitle pattern not found in templates/article_template.html");
+  }
+  return rawHtml.replace(footerRe, `$1${titleText}$3`);
+}
+
 const checkMode = process.argv.includes("--check");
 const experience = JSON.parse(fs.readFileSync(experiencePath, "utf8"));
 const ui = fs.existsSync(uiPath)
@@ -178,17 +188,41 @@ const ui = fs.existsSync(uiPath)
 const originalHtml = fs.readFileSync(indexPath, "utf8");
 const nextHtml = syncIndexHtml(originalHtml, experience, ui);
 
+const hasTemplate = fs.existsSync(articleTemplatePath);
+const originalTemplate = hasTemplate
+  ? fs.readFileSync(articleTemplatePath, "utf8")
+  : null;
+const nextTemplate =
+  hasTemplate && originalTemplate !== null
+    ? syncArticleTemplateHtml(originalTemplate, experience)
+    : null;
+
 if (checkMode) {
-  if (originalHtml !== nextHtml) {
+  const outOfSync = [];
+  if (originalHtml !== nextHtml) outOfSync.push("index.html");
+  if (hasTemplate && originalTemplate !== nextTemplate) {
+    outOfSync.push("templates/article_template.html");
+  }
+  if (outOfSync.length > 0) {
     console.error(
-      "index.html is out of sync with data/experience.json. Run `node scripts/sync_experience.mjs`.",
+      `${outOfSync.join(", ")} out of sync with data/experience.json. Run \`node scripts/sync_experience.mjs\`.`,
     );
     process.exit(1);
   }
-  console.log("index.html matches data/experience.json.");
-} else if (originalHtml !== nextHtml) {
-  fs.writeFileSync(indexPath, nextHtml, "utf8");
-  console.log("Updated index.html from data/experience.json.");
+  console.log("index.html and templates/article_template.html match data/experience.json.");
 } else {
-  console.log("index.html is already up to date.");
+  let changed = false;
+  if (originalHtml !== nextHtml) {
+    fs.writeFileSync(indexPath, nextHtml, "utf8");
+    console.log("Updated index.html from data/experience.json.");
+    changed = true;
+  }
+  if (hasTemplate && originalTemplate !== nextTemplate && nextTemplate !== null) {
+    fs.writeFileSync(articleTemplatePath, nextTemplate, "utf8");
+    console.log("Updated templates/article_template.html from data/experience.json.");
+    changed = true;
+  }
+  if (!changed) {
+    console.log("index.html and templates/article_template.html are already up to date.");
+  }
 }

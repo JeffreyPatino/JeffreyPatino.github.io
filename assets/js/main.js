@@ -41,35 +41,25 @@ document.addEventListener("keydown", (e) => {
     }
 })
 
-/*==================== EXPERIENCE TABS ====================*/
-const tabs = document.querySelectorAll("[data-target]"),
-      tabContents = document.querySelectorAll("[data-content]")
-
-tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-        const target = document.querySelector(tab.dataset.target)
-
-        tabContents.forEach(tabContent => {
-            tabContent.classList.remove("experience__active")
-        })
-        target.classList.add("experience__active")
-
-        tabs.forEach(tab => {
-            tab.classList.remove("experience__active")
-        })
-        tab.classList.add("experience__active")
-    })
-})
-
-/*==================== SCROLL SECTIONS ACTIVE LINK ====================*/
+/*==================== SCROLL HANDLERS (PASSIVE + RAF-THROTTLED) ====================*/
 const sections = document.querySelectorAll("section[id]");
+const headerEl = document.getElementById("header");
+const scrollUpEl = document.getElementById("scroll-up");
 
-function scrollActive() {
+function updateOnScroll() {
+  const scrollY = window.scrollY;
+
+  if (headerEl) {
+    headerEl.classList.toggle("scroll-header", scrollY >= 80);
+  }
+
+  if (scrollUpEl) {
+    scrollUpEl.classList.toggle("show-scroll", scrollY >= 560);
+  }
+
   if (sections.length === 0) return;
 
-  const header = document.getElementById("header");
-  const headerOffset = header && window.innerWidth >= 768 ? header.offsetHeight + 24 : 80;
-  const scrollY = window.scrollY;
+  const headerOffset = headerEl && window.innerWidth >= 768 ? headerEl.offsetHeight + 24 : 80;
   const nearBottom =
     window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
 
@@ -93,25 +83,21 @@ function scrollActive() {
     }
   });
 }
-window.addEventListener("scroll", scrollActive, { passive: true });
 
-/*==================== CHANGE BACKGROUND HEADER ====================*/ 
-function scrollHeader() {
-    const nav = document.getElementById("header")
-    // When the scroll is greater than 200 viewport height, add the scroll-header class to the header tag
-    if (this.scrollY >= 80) nav.classList.add("scroll-header")
-    else nav.classList.remove("scroll-header")
-  }
-  window.addEventListener("scroll", scrollHeader)
-
-/*==================== SHOW SCROLL UP ====================*/ 
-function scrollUp() {
-    const scrollUp = document.getElementById("scroll-up")
-    // When the scroll is higher than 560 viewport height, add the show-scroll class to the a tag with the scroll-top class
-    if (this.scrollY >= 560) scrollUp.classList.add("show-scroll")
-    else scrollUp.classList.remove("show-scroll")
-  }
-  window.addEventListener("scroll", scrollUp)
+let scrollTicking = false;
+window.addEventListener(
+  "scroll",
+  () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      updateOnScroll();
+      scrollTicking = false;
+    });
+  },
+  { passive: true }
+);
+updateOnScroll();
 
 /*==================== THEME SWITCHER (SYSTEM / LIGHT / DARK) ====================*/
 const themeSwitcher = document.getElementById("theme-switcher");
@@ -301,7 +287,11 @@ if (contactForm) {
         setContactStatus('Message sent! Thanks for reaching out — Jeffrey will get back to you soon.', 'success');
         form.reset();
       } else {
-        setContactStatus('There was a problem sending your message. Please try again in a moment.', 'error');
+        const errorDetail = response.status === 400 ? (await response.text()).trim() : '';
+        setContactStatus(
+          errorDetail || 'There was a problem sending your message. Please try again in a moment.',
+          'error'
+        );
       }
     } catch (error) {
       console.error('Form submission failed:', error);
