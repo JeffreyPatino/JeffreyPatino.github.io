@@ -155,12 +155,12 @@ Had MicroPython wrapped the entire `rng_get()` function signature inside `#if MI
 ### Corrected Preprocessor Guard (`libngu/rng.c`)
 
 ```c
-// ❌ INCORRECT: Checks existence only; passes when defined as (0)
+// INCORRECT: Checks existence only; passes when defined as (0)
 #ifndef MICROPY_HW_ENABLE_RNG
   #error "get a HW TRNG plz"
 #endif
 
-// ✅ CORRECT: Checks existence AND numeric value
+// CORRECT: Checks existence AND numeric value
 #if !defined(MICROPY_HW_ENABLE_RNG) || (MICROPY_HW_ENABLE_RNG == 0)
   #error "Hardware TRNG is explicitly disabled or missing in configuration!"
 #endif

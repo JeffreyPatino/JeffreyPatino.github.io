@@ -9,7 +9,7 @@
         <link rel="stylesheet" href="https://unicons.iconscout.com/release/v3.0.6/css/solid.css">
         
         <!--========================CSS=========================-->
-        <link rel="stylesheet" href="assets/css/styles.css?v=1.7">
+        <link rel="stylesheet" href="assets/css/styles.css?v=1.8">
 
         <title>Jeffrey Patino - Senior Software Engineer</title>
         <link rel="icon" href="assets/img/jp.png" type="image/png">
@@ -30,7 +30,7 @@
                         </li>
                         <li class="nav__item">
                             <a href="#experience" class="nav__link">
-                                <i class="uil uil-scenery nav__icon"></i> Experience
+                                <i class="uil uil-briefcase-alt nav__icon"></i> Experience
                             </a>
                         </li>
                         <li class="nav__item">
@@ -129,7 +129,7 @@
                         <div class="home__data">
                             <h1 class="home__title">Hi, I'm Jeffrey</h1>
                             <h3 class="home__subtitle">Senior Software Engineer</h3>
-                            <p class="home__description">Experience in developing and maintaining ETL applications, ensuring data accuracy, integrity, and efficient processing.</p>
+                            <p class="home__description">Senior Software Engineer leading healthcare data pipelines, search systems, and high-throughput APIs across AWS, Apache Spark, Kafka, OpenSearch, and Java.</p>
                             <a href="#contact" class="button button--flex">
                                 Contact Me <i class="uil uil-message button__icon"></i>
                             </a>
@@ -214,11 +214,11 @@
                                         June 2021 - May 2022
                                     </div>
                                     <div class="experience__tech-item">
-                                        <span class="experience__tech-bubble">Angular</span>
-                                        <span class="experience__tech-bubble">TypeScript</span>
-                                        <span class="experience__tech-bubble">Python</span>
-                                        <span class="experience__tech-bubble">Azure</span>
-                                        <span class="experience__tech-bubble">SQL</span>
+                                        <span class="experience__tech-bubble">Scala</span>
+                                        <span class="experience__tech-bubble">Spark</span>
+                                        <span class="experience__tech-bubble">AWS</span>
+                                        <span class="experience__tech-bubble">Shell</span>
+                                        <span class="experience__tech-bubble">CI/CD</span>
                                     </div>
                                 </div>
                                 <div>
@@ -368,13 +368,15 @@
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">Personal Portfolio Website</h3>
-                                <p class="portfolio__description">Modern, responsive single-page application showcasing my professional experience with interactive features, dark/light theme toggle, and secure contact form powered by Cloudflare Workers.</p>
+                                <p class="portfolio__description">Responsive portfolio built with vanilla HTML, CSS, and JavaScript, featuring a System/Light/Dark theme switcher, a multi-turn AI chatbot with 4-tier Gemini and Workers AI failover, D1 conversation logging with weekly email digests, and a Resend-powered contact form.</p>
                                 <div class="portfolio__technologies">
                                     <span class="portfolio__tech">HTML5</span>
                                     <span class="portfolio__tech">CSS3</span>
                                     <span class="portfolio__tech">JavaScript</span>
                                     <span class="portfolio__tech">Cloudflare Workers</span>
+                                    <span class="portfolio__tech">Cloudflare D1</span>
                                     <span class="portfolio__tech">Gemini API</span>
+                                    <span class="portfolio__tech">Workers AI</span>
                                     <span class="portfolio__tech">Resend</span>
                                 </div>
                                 <a href="https://jeffreypatino.github.io" target="_blank" class="portfolio__demo">
@@ -391,7 +393,7 @@
                     <article class="portfolio__card">
                         <div class="portfolio__content">
                             <div class="portfolio__logo-container">
-                                <img src="assets/img/Algorithmic Trading.png" alt="Investment Calculator" class="portfolio__logo">
+                                <img src="assets/img/Algorithmic Trading.png" alt="Algorithmic Trading Strategies" class="portfolio__logo">
                             </div>
                             <div class="portfolio__info">
                                 <h3 class="portfolio__title">Algorithmic Trading Strategies in Python</h3>
@@ -402,7 +404,7 @@
                                     <span class="portfolio__tech">Finnhub API</span>
                                     <span class="portfolio__tech">Pandas</span>
                                 </div>
-                                <a href="https://github.com/JeffreyPatino/algorithmic-trading-python" class="portfolio__demo">
+                                <a href="https://github.com/JeffreyPatino/algorithmic-trading-python" target="_blank" rel="noopener noreferrer" class="portfolio__demo">
                                     View Code <i class="uil uil-arrow-right"></i>
                                 </a>
                             </div>
@@ -423,7 +425,7 @@
                                     <span class="portfolio__tech">Gemini API</span>
                                     <span class="portfolio__tech">Function Calling</span>
                                 </div>
-                                <a href="https://github.com/JeffreyPatino/ai-agent" class="portfolio__demo">
+                                <a href="https://github.com/JeffreyPatino/ai-agent" target="_blank" rel="noopener noreferrer" class="portfolio__demo">
                                     View Code <i class="uil uil-arrow-right"></i>
                                 </a>
                             </div>
@@ -521,11 +523,12 @@
                             <textarea name="message" id="message" cols="0" rows="7" class="contact__input" required></textarea>
                         </div>
 
-                        <div>
-                            <button type="submit" class="button button--flex">
+                        <div class="contact__actions">
+                            <button type="submit" class="button button--flex" id="contact-submit">
                                 Send Message
                                 <i class="uil uil-message button__icon"></i>
                             </button>
+                            <p class="contact__status" id="contact-status" role="status" aria-live="polite"></p>
                         </div>
                     </form>
                 </div>
@@ -580,7 +583,7 @@
 
         <div class="chatbot-container" id="chatbot-container">
             <div class="chatbot-header">
-                <h3>Chat with Jeffrey</h3>
+                <h3>Ask Jeffrey's AI</h3>
                 <div class="chatbot-header__actions">
                     <button type="button" class="chatbot-reset" id="chatbot-reset" title="Start new conversation" aria-label="Start new conversation">
                         <i class="uil uil-redo"></i>
@@ -616,6 +619,6 @@
         </div>
 
         <!--==================== MAIN JS ====================-->
-        <script src="assets/js/main.js?v=1.7"></script>
+        <script src="assets/js/main.js?v=1.8"></script>
     </body>
 </html>
