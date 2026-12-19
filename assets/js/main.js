@@ -273,7 +273,25 @@ const CHAT_STORAGE_KEY = 'jp_chatbot_session_v1';
 const CHAT_MAX_HISTORY = 20;
 const CHAT_REQUEST_TIMEOUT_MS = 32000;
 const CHAT_WELCOME_MESSAGE =
-  "Hi! I'm Jeffrey's AI assistant. Ask me anything about his experience, skills, or projects!";
+  "Hi! I'm Jeffrey's AI assistant — ask me about his engineering work, AI projects, coursework, or portfolio.";
+const CHAT_STARTER_PROMPTS = [
+  {
+    label: "AWS, Spark & OpenSearch experience",
+    prompt: "Walk me through Jeffrey's AWS, Spark, and OpenSearch engineering work.",
+  },
+  {
+    label: "AI & coding-agent projects",
+    prompt: "What AI and coding-agent projects has Jeffrey built?",
+  },
+  {
+    label: "A production bug he diagnosed",
+    prompt: "Tell me about a tough production bug Jeffrey diagnosed and solved.",
+  },
+  {
+    label: "Rutgers coursework & honors",
+    prompt: "What Rutgers coursework and academic honors did Jeffrey complete?",
+  },
+];
 const CHAT_UPSTREAM_ERROR_MESSAGE =
   "Google's Gemini API and backup AI services are currently experiencing high traffic and couldn't respond in time. Please try again in a moment, or reach out to Jeffrey directly using the Contact Me form below.";
 
@@ -430,7 +448,8 @@ function renderFormattedBotContent(container, text) {
 function toggleChatbot() {
   chatbotContainer.classList.toggle('show');
   if (chatbotContainer.classList.contains('show')) {
-    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    chatbotMessages.scrollTop =
+      chatSession.messages.length === 0 ? 0 : chatbotMessages.scrollHeight;
     chatbotInput.focus();
     chatbotToggle.style.display = 'none';
   } else {
@@ -472,11 +491,49 @@ function addMessage(content, isUser = false, modelLabel = null) {
   chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
 }
 
+function removeStarterPrompts() {
+  const existing = chatbotMessages.querySelector('.chatbot-starters');
+  if (existing) {
+    existing.remove();
+  }
+}
+
+function renderStarterPrompts() {
+  removeStarterPrompts();
+  if (chatSession.messages.length > 0) return;
+
+  const container = document.createElement('div');
+  container.className = 'chatbot-starters';
+  container.setAttribute('aria-label', 'Suggested questions');
+
+  for (const item of CHAT_STARTER_PROMPTS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chatbot-starter';
+    btn.textContent = item.label;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isSendingMessage) return;
+      removeStarterPrompts();
+      addMessage(item.prompt, true);
+      sendMessage(item.prompt);
+    });
+    container.appendChild(btn);
+  }
+
+  chatbotMessages.appendChild(container);
+  chatbotMessages.scrollTop = 0;
+}
+
 function renderChatHistory() {
   chatbotMessages.innerHTML = '';
   addMessage(CHAT_WELCOME_MESSAGE, false);
   for (const msg of chatSession.messages) {
     addMessage(msg.content, msg.role === 'user', msg.model || null);
+  }
+  renderStarterPrompts();
+  if (chatSession.messages.length === 0) {
+    chatbotMessages.scrollTop = 0;
   }
 }
 
@@ -601,6 +658,7 @@ function handleSendMessage() {
   if (isSendingMessage) return;
   const message = chatbotInput.value.trim();
   if (message) {
+    removeStarterPrompts();
     addMessage(message, true);
     chatbotInput.value = '';
     sendMessage(message);
@@ -609,9 +667,7 @@ function handleSendMessage() {
 
 // Restore any in-tab conversation on load and bind events when chatbot exists on the page
 if (chatbotToggle && chatbotContainer && chatbotClose && chatbotInput && chatbotSend && chatbotMessages) {
-  if (chatSession.messages.length > 0) {
-    renderChatHistory();
-  }
+  renderChatHistory();
 
   // Event listeners
   chatbotToggle.addEventListener('click', toggleChatbot);
