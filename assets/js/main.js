@@ -53,25 +53,35 @@ tabs.forEach(tab => {
 const sections = document.querySelectorAll("section[id]");
 
 function scrollActive() {
-  const scrollY = window.pageYOffset
+  if (sections.length === 0) return;
+
+  const header = document.getElementById("header");
+  const headerOffset = header && window.innerWidth >= 768 ? header.offsetHeight + 24 : 80;
+  const scrollY = window.scrollY;
+  const nearBottom =
+    window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+  let activeId = sections[0].getAttribute("id");
+  if (nearBottom) {
+    activeId = sections[sections.length - 1].getAttribute("id");
+  } else {
+    sections.forEach((current) => {
+      const sectionTop = current.offsetTop - headerOffset;
+      if (scrollY >= sectionTop) {
+        activeId = current.getAttribute("id");
+      }
+    });
+  }
 
   sections.forEach((current) => {
-    const sectionHeight = current.offsetHeight
-    const sectionTop = current.offsetTop - 50
-    sectionId = current.getAttribute("id")
-
-    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-      document
-        .querySelector(".nav__menu a[href*=" + sectionId + "]")
-        .classList.add("active-link")
-    } else {
-      document
-        .querySelector(".nav__menu a[href*=" + sectionId + "]")
-        .classList.remove("active-link")
+    const sectionId = current.getAttribute("id");
+    const link = document.querySelector(`.nav__menu a[href*="${sectionId}"]`);
+    if (link) {
+      link.classList.toggle("active-link", sectionId === activeId);
     }
-  })
+  });
 }
-window.addEventListener("scroll", scrollActive);
+window.addEventListener("scroll", scrollActive, { passive: true });
 
 /*==================== CHANGE BACKGROUND HEADER ====================*/ 
 function scrollHeader() {
@@ -229,13 +239,41 @@ if (themeButton && themeDropdown) {
 }
 
 const contactForm = document.getElementById('contact-form');
+const contactSubmit = document.getElementById('contact-submit');
+const contactStatus = document.getElementById('contact-status');
+const CONTACT_REQUEST_TIMEOUT_MS = 15000;
+
+function setContactStatus(message, state = '') {
+  if (!contactStatus) return;
+  contactStatus.textContent = message;
+  contactStatus.classList.remove('contact__status--success', 'contact__status--error');
+  if (state === 'success') {
+    contactStatus.classList.add('contact__status--success');
+  } else if (state === 'error') {
+    contactStatus.classList.add('contact__status--error');
+  }
+}
+
 if (contactForm) {
+  let isSubmittingContact = false;
+
   contactForm.addEventListener('submit', async function(event) {
     event.preventDefault();
+    if (isSubmittingContact) return;
 
     const form = event.target;
     const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
+
+    isSubmittingContact = true;
+    setContactStatus('');
+    if (contactSubmit) {
+      contactSubmit.disabled = true;
+      contactSubmit.innerHTML = 'Sending... <i class="uil uil-message button__icon"></i>';
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), CONTACT_REQUEST_TIMEOUT_MS);
 
     try {
       const response = await fetch('https://personal-website.jeffreypatino.workers.dev/email', {
@@ -244,17 +282,29 @@ if (contactForm) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
+        signal: controller.signal,
       });
 
       if (response.ok) {
-        alert('Your message has been sent successfully!');
+        setContactStatus('Message sent! Thanks for reaching out — Jeffrey will get back to you soon.', 'success');
         form.reset();
       } else {
-        alert('There was an error sending your message. Please try again later.');
+        setContactStatus('There was a problem sending your message. Please try again in a moment.', 'error');
       }
     } catch (error) {
       console.error('Form submission failed:', error);
-      alert('An unexpected error occurred. Please try again.');
+      if (error && error.name === 'AbortError') {
+        setContactStatus('The request timed out. Please try again in a moment.', 'error');
+      } else {
+        setContactStatus('Unable to send your message right now. Please check your connection and try again.', 'error');
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      isSubmittingContact = false;
+      if (contactSubmit) {
+        contactSubmit.disabled = false;
+        contactSubmit.innerHTML = 'Send Message <i class="uil uil-message button__icon"></i>';
+      }
     }
   });
 }
