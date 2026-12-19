@@ -138,7 +138,7 @@ function syncIndexHtml(rawHtml, experience, ui) {
   let updated = rawHtml;
 
   const titleRe = /(<title>Jeffrey Patino - )([^<]*)(<\/title>)/;
-  const heroRe = /(<h3 class="home__subtitle">)([^<]*)(<\/h3>)/;
+  const heroRe = /(<(?:p|h3) class="home__subtitle">)([^<]*)(<\/(?:p|h3)>)/;
   const footerRe = /(<span class="footer__subtitle">)([^<]*)(<\/span>)/;
 
   for (const [label, regex] of [

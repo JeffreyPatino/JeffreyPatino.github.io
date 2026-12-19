@@ -5,6 +5,8 @@ on:
     branches: [master]
     paths:
       - "index.html"
+      - "robots.txt"
+      - "sitemap.xml"
       - "assets/**"
       - "content/**"
       - "data/experience*.json"
@@ -17,6 +19,8 @@ on:
     branches: [master]
     paths:
       - "index.html"
+      - "robots.txt"
+      - "sitemap.xml"
       - "assets/**"
       - "content/**"
       - "data/experience*.json"
@@ -58,6 +62,8 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html _site/
+          cp robots.txt _site/
+          cp sitemap.xml _site/
           cp -R assets _site/assets
           cp -R writing _site/writing
           touch _site/.nojekyll

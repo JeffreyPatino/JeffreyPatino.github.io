@@ -310,9 +310,14 @@ def build(check_mode=False):
             f'<span class="portfolio__tech">{html_lib.escape(t, quote=False)}</span>' for t in tags
         )
 
+        description = summary or subtitle or title
+        canonical_url = f"https://jeffreypatino.github.io/writing/{slug}.html"
+
         post_html = template
-        post_html = post_html.replace("{{TITLE}}", html_lib.escape(title, quote=False))
+        post_html = post_html.replace("{{TITLE}}", html_lib.escape(title, quote=True))
         post_html = post_html.replace("{{SUBTITLE}}", html_lib.escape(subtitle, quote=False))
+        post_html = post_html.replace("{{DESCRIPTION}}", html_lib.escape(description, quote=True))
+        post_html = post_html.replace("{{CANONICAL_URL}}", html_lib.escape(canonical_url, quote=True))
         post_html = post_html.replace("{{DATE}}", html_lib.escape(date, quote=False))
         post_html = post_html.replace("{{READING_TIME}}", html_lib.escape(reading_time, quote=False))
         post_html = post_html.replace("{{TAGS_HTML}}", tags_html)
